@@ -15,6 +15,7 @@ export default function UploadPage() {
   const [isDragging, setIsDragging] = useState(false)
   const [uploadedFile, setUploadedFile] = useState<File | null>(null)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -40,18 +41,24 @@ export default function UploadPage() {
       const files = e.target.files
       if (files && files.length > 0) {
         setUploadedFile(files[0])
+        setError(null)
       }
     },
     []
   )
 
   const handleAnalyze = useCallback(() => {
+    if (!uploadedFile) {
+      setError("Please upload a bill before analyzing.")
+      return
+    }
+
     setIsAnalyzing(true)
     // Simulate analysis delay
     setTimeout(() => {
       router.push("/breakdown")
     }, 1500)
-  }, [router])
+  }, [router, uploadedFile])
 
   return (
     <AppShell>
@@ -128,7 +135,7 @@ export default function UploadPage() {
                 size="lg"
                 className="w-full gap-2 text-base"
                 onClick={handleAnalyze}
-                disabled={isAnalyzing}
+                disabled={isAnalyzing || !uploadedFile}
               >
                 {isAnalyzing ? (
                   <>
@@ -142,6 +149,12 @@ export default function UploadPage() {
                   </>
                 )}
               </Button>
+
+              {error && (
+                <p className="text-sm text-destructive" role="alert">
+                  {error}
+                </p>
+              )}
 
               <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                 <Shield className="h-4 w-4" />
